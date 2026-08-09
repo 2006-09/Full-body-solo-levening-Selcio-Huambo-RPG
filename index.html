@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SYSTEM // SOLO LEVELING WORKOUT</title>
+  <style>
+    :root {
+      --bg: #090a0f;
+      --card-bg: #12151e;
+      --card-border: #1e2433;
+      --primary: #00f0ff;
+      --primary-hover: #00c2cf;
+      --accent: #7000ff;
+      --text: #e2e8f0;
+      --text-muted: #64748b;
+      --danger: #ef4444;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* HEADER & STATS */
+    header {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .status-title {
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+    }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .rank-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border: 2px solid var(--primary);
+      border-radius: 6px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      text-align: center;
+      background: rgba(0, 240, 255, 0.05);
+    }
+
+    .xp-bar-container {
+      background: #000;
+      border-radius: 8px;
+      height: 20px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+      margin-top: 8px;
+    }
+
+    .xp-fill {
+      background: linear-gradient(90deg, var(--accent), var(--primary));
+      height: 100%;
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    .xp-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 0.75rem;
+      font-weight: bold;
+      text-shadow: 0 0 4px #000;
+    }
+
+    .attributes-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 12px;
+      border-radius: 8px;
+    }
+
+    .attr-box {
+      text-align: center;
+    }
+
+    .attr-box span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .attr-box strong {
+      color: var(--primary);
+      font-size: 1.2rem;
+    }
+
+    /* NAVIGATION TABS */
+    .tabs-nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      margin-bottom: 24px;
+    }
+
+    .cat-tab {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .cat-tab:hover {
+      border-color: var(--primary);
+    }
+
+    .cat-tab.active {
+      background: var(--primary);
+      color: #000;
+      font-weight: bold;
+      border-color: var(--primary);
+    }
+
+    /* EXERCISES GRID */
+    .exercise-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .exercise-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.2s;
+    }
+
+    .exercise-card:hover {
+      border-color: rgba(0, 240, 255, 0.4);
+    }
+
+    .exercise-card.completed-card {
+      opacity: 0.5;
+      border-color: var(--success);
+    }
+
+    .ex-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .ex-title h3 {
+      font-size: 1.1rem;
+      margin-top: 4px;
+    }
+
+    .tag {
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .type-tag {
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #334155;
+      color: #fff;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.2fr;
+      gap: 8px;
+      align-items: end;
+      margin-top: 12px;
+    }
+
+    .control-item label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .control-item input, .control-item select {
+      width: 100%;
+      background: #000;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 8px;
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 9px;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #000;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn:disabled {
+      background: #334155;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
+    /* TIMER */
+    .timer-box {
+      text-align: center;
+      margin-top: 12px;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 12px;
+      border-radius: 8px;
+    }
+
+    .timer-clock {
+      font-size: 1.8rem;
+      font-family: monospace;
+      color: var(--primary);
+      margin: 8px 0;
+    }
+
+    /* FOOTER CONTROLS */
+    .system-controls {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      gap: 12px;
+      justify-content: space-between;
+    }
+
+    @media (max-width: 600px) {
+      .attributes-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .controls-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SYSTEM HEADER -->
+  <header>
+    <div class="status-title">📜 SISTEMA DE EVOLUÇÃO // STATUS DO CAÇADOR</div>
+    <div class="profile-grid">
+      <div>
+        <small style="color: var(--text-muted);">NÍVEL ATUAL</small>
+        <h1 id="level-display" style="font-size: 2.5rem; color: var(--primary);">1</h1>
+      </div>
+      <div>
+        <small style="color: var(--text-muted);">RANK DO SISTEMA</small><br>
+        <div id="rank-display" class="rank-badge">RANK E</div>
+      </div>
+      <div>
+        <small style="color: var(--text-muted);">CONQUISTAS DIÁRIAS</small>
+        <h2 id="quest-completion-count" style="margin-top: 4px;">0 / 100</h2>
+      </div>
+    </div>
+
+    <!-- BARRA DE XP -->
+    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted);">
+      <span>PROGRESSO DE EXPERIÊNCIA</span>
+      <span id="progress-percent">0%</span>
+    </div>
+    <div class="xp-bar-container">
+      <div id="progress-fill" class="xp-fill"></div>
+      <div id="xp-text" class="xp-text">0 / 120 XP</div>
+    </div>
+
+    <!-- ATRIBUTOS -->
+    <div class="attributes-grid">
+      <div class="attr-box"><span>FORÇA (STR)</span><strong id="str-val">10</strong></div>
+      <div class="attr-box"><span>AGILIDADE (AGI)</span><strong id="agi-val">10</strong></div>
+      <div class="attr-box"><span>VITALIDADE (VIT)</span><strong id="vit-val">10</strong></div>
+      <div class="attr-box"><span>DESTREZA (DEX)</span><strong id="dex-val">10</strong></div>
+    </div>
+  </header>
+
+  <!-- NAVEGAÇÃO DE CATEGORIAS -->
+  <nav class="tabs-nav" id="category-tabs"></nav>
+
+  <!-- CONTAINER DE EXERCÍCIOS -->
+  <main class="exercise-grid" id="exercise-list-container"></main>
+
+  <!-- CONTROLES DO SISTEMA -->
+  <footer class="system-controls">
+    <button class="btn btn-primary" style="max-width: 250px;" onclick="resetDailyProgress()">🔄 RENOVAR MISSÃO DIÁRIA</button>
+    <button class="btn btn-danger" style="max-width: 200px;" onclick="resetAllProgress()">💥 REINICIAR SISTEMA</button>
+  </footer>
+
+  <!-- ENGINE DO RPG SOLO LEVELING -->
+  <script>
+    /* ==========================================================================
+       BASE DE DADOS DOS 100 EXERCÍCIOS
+       ========================================================================== */
+    const workoutDatabase = {
+      1: {
+        name: 'Rosto / Jawline',
+        exercises: [
+          { id: 'ex_1_1', name: 'Mewing Isométrico', category: 'Língua / Maxilar', type: 'Sem Peso', baseXP: 2, attr: 'DEX', isTimer: true },
+          { id: 'ex_1_2', name: 'Pressionador de Maxilar com Resistência', category: 'Masseter', type: 'Com Peso', baseXP: 3, attr: 'STR' },
+          { id: 'ex_1_3', name: 'Elevação de Queixo (Chin Tucks)', category: 'Postura Cervical', type: 'Sem Peso', baseXP: 2, attr: 'VIT' },
+          { id: 'ex_1_4', name: 'Mastigação de Borracha/Mastic', category: 'Masseter', type: 'Com Peso', baseXP: 3, attr: 'STR', isTimer: true },
+          { id: 'ex_1_5', name: 'Suction Hold', category: 'Palato', type: 'Sem Peso', baseXP: 2, attr: 'DEX' },
+          { id: 'ex_1_6', name: 'Beijo no Teto', category: 'Pescoço / Queixo', type: 'Sem Peso', baseXP: 2, attr: 'VIT' },
+          { id: 'ex_1_7', name: 'Resistência Manual de Bochechas', category: 'Zigomático', type: 'Com Peso', baseXP: 2, attr: 'STR' },
+          { id: 'ex_1_8', name: 'Abertura de Maxilar com Resistência', category: 'Supra-hióideos', type: 'Com Peso', baseXP: 3, attr: 'STR' },
+          { id: 'ex_1_9', name: 'Sorriso Isométrico de Platisma', category: 'Platisma Facial', type: 'Sem Peso', baseXP: 2, attr: 'VIT' },
+          { id: 'ex_1_10', name: 'Aperto de Lábios com Anilha Leve', category: 'Orbicular da Boca', type: 'Com Peso', baseXP: 3, attr: 'DEX' }
+        ]
+      },
+      2: {
+        name: 'Pescoço',
+        exercises: [
+          { id: 'ex_2_1', name: 'Flexão de Pescoço deitado (Neck Curl)', category: 'Anterior', type: 'Sem Peso', baseXP: 3, attr: 'VIT' },
+          { id: 'ex_2_2', name: 'Flexão de Pescoço com Anilha', category: 'Anterior', type: 'Com Peso', baseXP: 4, attr: 'STR' },
+          { id: 'ex_2_3', name: 'Extensão de Pescoço deitado', category: 'Posterior', type: 'Sem Peso', baseXP: 3, attr: 'VIT' },
+          { id: 'ex_2_4', name: 'Extensão de Pescoço com Anilha', category: 'Posterior', type: 'Com Peso', baseXP: 4, attr: 'STR' },
+          { id: 'ex_2_5', name: 'Flexão Lateral de Pescoço', category: 'Lateral', type: 'Sem Peso', baseXP: 3, attr: 'AGI' },
+          { id: 'ex_2_6', name: 'Flexão Lateral com Anilha', category: 'Lateral', type: 'Com Peso', baseXP: 4, attr: 'STR' },
+          { id: 'ex_2_7', name: 'Ponte de Pescoço Calistênica', category: 'Full Neck', type: 'Sem Peso', baseXP: 5, attr: 'VIT', isTimer: true },
+          { id: 'ex_2_8', name: 'Resistência Isométrica com Faixa', category: 'Estabilizadores', type: 'Com Peso', baseXP: 3, attr: 'DEX', isTimer: true },
+          { id: 'ex_2_9', name: 'Encolhimento de Ombros para Trapézio', category: 'Trapézio/Pescoço', type: 'Sem Peso', baseXP: 2, attr: 'VIT' },
+          { id: 'ex_2_10', name: 'Encolhimento com Halteres Pesados', category: 'Trapézio/Pescoço', type: 'Com Peso', baseXP: 4, attr: 'STR' }
+        ]
+      },
+      3: {
+        name: 'Peito',
+        exercises: [
+          { id: 'ex_3_1', name: 'Flexão de Braços Tradicional', category: 'Peitoral Geral', type: 'Sem Peso', baseXP: 3, attr: 'STR' },
+          { id: 'ex_3_2', name: 'Supino Reto com Barra', category: 'Peitoral Geral', type: 'Com Peso', baseXP: 5, attr: 'STR' },
+          { id: 'ex_3_3', name: 'Flexão Inclinada (Pés no Chão)', category: 'Peitoral Inferior', type: 'Sem Peso', baseXP: 3, attr: 'VIT' },
+          { id: 'ex_3_4', name: 'Supino Inclinado com Halteres', category: 'Peitoral Superior', type: 'Com Peso', baseXP: 5, attr: 'STR' },
+          { id: 'ex_3_5', name: 'Flexão Declinada (Pés Elevados)', category: 'Peitoral Superior', type: 'Sem Peso', baseXP: 4, attr: 'STR' },
+          { id: 'ex_3_6', name: 'Crucifixo Reto com Halteres', category: 'Abertura/Isolamento', type: 'Com Peso', baseXP: 4, attr: 'STR' },
+          { id: 'ex_3_7', name: 'Dips / Paralelas para Peito', category: 'Peitoral Inferior', type: 'Sem Peso', baseXP: 4, attr: 'STR' },
+          { id: 'ex_3_8', name: 'Cross-Over nos Cabos/Elástico', category: 'Isolamento', type: 'Com Peso', baseXP: 4, attr: 'DEX' },
+          { id: 'ex_3_9', name: 'Flexão Diamante', category: 'Miolo do Peito', type: 'Sem Peso', baseXP: 4, attr: 'STR' },
+          { id: 'ex_3_10', name: 'Pull-over com Haltere', category: 'Expansão Torácica', type: 'Com Peso', baseXP: 4, attr: 'VIT' }
+        ]
+      },
+      4: {
+        name: 'Ombros',
+        exercises: [
+          { id: 'ex_4_1', name: 'Pike Push-ups (Flexão Pique)', category: 'Deltoide Anterior', type: 'Sem Peso', baseXP: 3, attr: 'STR' },
+          { id: 'ex_4_2', name: 'Desenvolvimento Militar com Barra', category: 'Deltoides', type: 'Com Peso', baseXP: 5, attr: 'STR' },
+          { id: 'ex_4_3', name: 'Elevação Lateral Isométrica', category: 'Deltoide Lateral', type: 'Sem Peso', baseXP: 2, attr: 'VIT', isTimer: true },
+          { id: 'ex_4_4', name: 'Elevação Lateral com Halteres', category: 'Deltoide Lateral', type: 'Com Peso', baseXP: 4, attr: 'AGI' },
+          { id: 'ex_4_5', name: 'Flexão em Parada de Mão (HSPU)', category: 'Ombros Avançado', type: 'Sem Peso', baseXP: 6, attr: 'STR' },
+          { id: 'ex_4_6', name: 'Elevação Frontal com Halter/Anilha', category: 'Deltoide Anterior', type: 'Com Peso', baseXP: 3, attr: 'STR' },
+          { id: 'ex_4_7', name: 'Crucifixo Invertido Corporal (Y-Rays)', category: 'Deltoide Posterior', type: 'Sem Peso', baseXP: 3, attr: 'VIT' },
+          { id: 'ex_4_8', name: 'Crucifixo Invertido com Halteres', category: 'Deltoide Posterior', type: 'Com Peso', baseXP: 4, attr: 'AGI' },
+          { id: 'ex_4_9', name: 'Rotadores Externos Calistênicos', category: 'Manguito Rotador', type: 'Sem Peso', baseXP: 2, attr: 'DEX' },
+          { id: 'ex_4_10', name: 'Arnold Press com Halteres', category: 'Full Deltoid', type: 'Com Peso', baseXP: 5, attr: 'STR' }
+        ]
+      },
+      5: {
+        name: 'Bíceps e Tríceps',
+        exercises: [
+          { id: 'ex_5_1', name: 'Flexão Fechada de Tríceps', category: 'Tríceps', type: 'Sem Peso', baseXP: 3, attr: 'STR' },
+          { id: 'ex_5_2', name: 'Rosca Direta com Barra', category: 'Bíceps', type: 'Com Peso', baseXP: 4, attr: 'STR' },
+          { id: 'ex_5_3', name: 'Tríceps Banco / Mergulho', category: 'Tríceps', type: 'Sem Peso', baseXP: 3, attr: 'VIT' },
+          { id: 'ex_5_4', name: 'Rosca Alternada com Halteres', category: 'Bíceps', type: 'Com Peso', baseXP: 4, attr: 'STR' },
+          { id: 'ex_5_5', name: 'Barra Fixa Supinada (Chin-ups)', category: 'Bíceps / Costas', type: 'Sem Peso', baseXP: 5, attr: 'STR' },
+          { id: 'ex_5_6', name: 'Tríceps Testa com Barra W', category: 'Tríceps', type: 'Com Peso', baseXP: 4, attr: 'STR' },
+          { id: 'ex_5_7', name: 'Tríceps Extensão Corporal na Barra', category: 'Tríceps', type: 'Sem Peso', baseXP: 4, attr: 'AGI' },
+          { id: 'ex_5_8', name: 'Rosca Martelo com Halteres', category: 'Braquial/Bíceps', type: 'Com Peso', baseXP: 4, attr: 'STR' },
+          { id: 'ex_5_9', name: 'Isometria de Bíceps em 90 Graus', category: 'Bíceps', type: 'Sem Peso', baseXP: 3, attr: 'VIT', isTimer: true },
+          { id: 'ex_5_10', name: 'Tríceps Coice com Halter', category: 'Tríceps', type: 'Com Peso', baseXP: 3, attr: 'DEX' }
+        ]
+      },
+      6: {
+        name: 'Antebraços',
+        exercises: [
+          { id: 'ex_6_1', name: 'Suspensão na Barra (Dead Hang)', category: 'Grip / Antebraço', type: 'Sem Peso', baseXP: 4, attr: 'VIT', isTimer: true },
+          { id: 'ex_6_2', name: 'Rosca Inversa com Barra', category: 'Extensores', type: 'Com Peso', baseXP: 4, attr: 'STR' },
+          { id: 'ex_6_3', name: 'Caminhada de Dedos na Parede', category: 'Flexores', type: 'Sem Peso', baseXP: 2, attr: 'DEX' },
+          { id: 'ex_6_4', name: 'Flexão de Punho com Halter', category: 'Flexores de Punho', type: 'Com Peso', baseXP: 3, attr: 'STR' },
+          { id: 'ex_6_5', name: 'Flexão sobre As Pontas dos Dedos', category: 'Grip Avançado', type: 'Sem Peso', baseXP: 5, attr: 'STR' },
+          { id: 'ex_6_6', name: 'Extensão de Punho com Halter', category: 'Extensores de Punho', type: 'Com Peso', baseXP: 3, attr: 'STR' },
+          { id: 'ex_6_7', name: 'Prancha com Apoio Digital', category: 'Grip Isométrico', type: 'Sem Peso', baseXP: 4, attr: 'VIT', isTimer: true },
+          { id: 'ex_6_8', name: 'Caminhada do Fazendeiro', category: 'Grip / Força', type: 'Com Peso', baseXP: 5, attr: 'STR', isTimer: true },
+          { id: 'ex_6_9', name: 'Rotação de Punho Pronada/Supinada', category: 'Rotadores', type: 'Sem Peso', baseXP: 2, attr: 'DEX' },
+          { id: 'ex_6_10', name: 'Pinça de Anilha (Pinch Grip)', category: 'Dedos / Grip', type: 'Com Peso', baseXP: 4, attr: 'DEX', isTimer: true }
+        ]
+      },
+      7: {
+        name: 'Costas',
+        exercises: [
+          { id: 'ex_7_1', name: 'Barra Fixa Pronada (Pull-ups)', category: 'Dorsais', type: 'Sem Peso', baseXP: 5, attr: 'STR' },
+          { id: 'ex_7_2', name: 'Remada Curvada com Barra', category: 'Espessura Dorsal', type: 'Com Peso', baseXP: 5, attr: 'STR' },
+          { id: 'ex_7_3', name: 'Remada Australiana (Inverted Row)', category: 'Miolo das Costas', type: 'Sem Peso', baseXP: 3, attr: 'VIT' },
+          { id: 'ex_7_4', name: 'Remada Unilateral com Halter', category: 'Dorsal', type: 'Com Peso', baseXP: 4, attr: 'STR' },
+          { id: 'ex_7_5', name: 'Super-Homem Isométrico', category: 'Lombar', type: 'Sem Peso', baseXP: 3, attr: 'VIT', isTimer: true },
+          { id: 'ex_7_6', name: 'Levantamento Terra (Deadlift)', category: 'Cadeia Posterior', type: 'Com Peso', baseXP: 6, attr: 'STR' },
+          { id: 'ex_7_7', name: 'Ponte de Costas Calistênica', category: 'Eretores', type: 'Sem Peso', baseXP: 4, attr: 'VIT' },
+          { id: 'ex_7_8', name: 'Pulldown com Faixa/Cabo', category: 'Dorsal', type: 'Com Peso', baseXP: 3, attr: 'AGI' },
+          { id: 'ex_7_9', name: 'Retração Escapular na Barra', category: 'Escápuas', type: 'Sem Peso', baseXP: 3, attr: 'DEX' },
+          { id: 'ex_7_10', name: 'Good Morning com Barra', category: 'Lombar', type: 'Com Peso', baseXP: 4, attr: 'STR' }
+        ]
+      },
+      8: {
+        name: 'Abdômen e Core',
+        exercises: [
+          { id: 'ex_8_1', name: 'Abdominal Supra Tradicional', category: 'Reto Abdominal', type: 'Sem Peso', baseXP: 2, attr: 'VIT' },
+          { id: 'ex_8_2', name: 'Abdominal Supra com Anilha', category: 'Reto Abdominal', type: 'Com Peso', baseXP: 4, attr: 'STR' },
+          { id: 'ex_8_3', name: 'Elevação de Pernas em Suspensão', category: 'Abdômen Inferior', type: 'Sem Peso', baseXP: 4, attr: 'STR' },
+          { id: 'ex_8_4', name: 'Roda Abdominal (Ab Wheel)', category: 'Core Total', type: 'Com Peso', baseXP: 5, attr: 'STR' },
+          { id: 'ex_8_5', name: 'Prancha Frontal Isométrica', category: 'Core / Estabilização', type: 'Sem Peso', baseXP: 3, attr: 'VIT', isTimer: true },
+          { id: 'ex_8_6', name: 'Russian Twist com Carga', category: 'Oblíquos', type: 'Com Peso', baseXP: 4, attr: 'AGI' },
+          { id: 'ex_8_7', name: 'Prancha Lateral', category: 'Oblíquos', type: 'Sem Peso', baseXP: 3, attr: 'VIT', isTimer: true },
+          { id: 'ex_8_8', name: 'Abdominal Canivete (V-Ups)', category: 'Abdômen Total', type: 'Sem Peso', baseXP: 4, attr: 'AGI' },
+          { id: 'ex_8_9', name: 'Vacuum Abdominal', category: 'Transverso', type: 'Sem Peso', baseXP: 3, attr: 'DEX', isTimer: true },
+          { id: 'ex_8_10', name: 'Woodchopper no Cabo', category: 'Oblíquos Rotacionais', type: 'Com Peso', baseXP: 4, attr: 'STR' }
+        ]
+      },
+      9: {
+        name: 'Pernas (Coxas)',
+        exercises: [
+          { id: 'ex_9_1', name: 'Agachamento Livre', category: 'Quadríceps', type: 'Sem Peso', baseXP: 3, attr: 'VIT' },
+          { id: 'ex_9_2', name: 'Agachamento com Barra', category: 'Quadríceps/Glúteos', type: 'Com Peso', baseXP: 6, attr: 'STR' },
+          { id: 'ex_9_3', name: 'Agachamento Pistola (Pistol)', category: 'Unilateral Avançado', type: 'Sem Peso', baseXP: 5, attr: 'AGI' },
+          { id: 'ex_9_4', name: 'Agachamento Búlgaro com Carga', category: 'Quadríceps/Glúteos', type: 'Com Peso', baseXP: 5, attr: 'STR' },
+          { id: 'ex_9_5', name: 'Afundo em Passada', category: 'Pernas Geral', type: 'Sem Peso', baseXP: 3, attr: 'AGI' },
+          { id: 'ex_9_6', name: 'Stiff com Barra/Halteres', category: 'Posterior de Coxa', type: 'Com Peso', baseXP: 5, attr: 'STR' },
+          { id: 'ex_9_7', name: 'Flexão Nórdica', category: 'Posterior Avançado', type: 'Sem Peso', baseXP: 6, attr: 'STR' },
+          { id: 'ex_9_8', name: 'Elevação Pélvica (Hip Thrust)', category: 'Glúteos', type: 'Com Peso', baseXP: 5, attr: 'STR' },
+          { id: 'ex_9_9', name: 'Agachamento Isométrico na Parede', category: 'Resistência Quadríceps', type: 'Sem Peso', baseXP: 3, attr: 'VIT', isTimer: true },
+          { id: 'ex_9_10', name: 'Agachamento Sumô Pesado', category: 'Adutores/Glúteos', type: 'Com Peso', baseXP: 4, attr: 'STR' }
+        ]
+      },
+      10: {
+        name: 'Panturrilhas',
+        exercises: [
+          { id: 'ex_10_1', name: 'Elevação de Panturrilha em Pé', category: 'Gastrocnêmio', type: 'Sem Peso', baseXP: 2, attr: 'VIT' },
+          { id: 'ex_10_2', name: 'Elevação de Panturrilha com Barra', category: 'Gastrocnêmio', type: 'Com Peso', baseXP: 4, attr: 'STR' },
+          { id: 'ex_10_3', name: 'Elevação Unilateral de Panturrilha', category: 'Equilíbrio / Força', type: 'Sem Peso', baseXP: 3, attr: 'AGI' },
+          { id: 'ex_10_4', name: 'Panturrilha Sentado com Halteres', category: 'Sóleo', type: 'Com Peso', baseXP: 3, attr: 'STR' },
+          { id: 'ex_10_5', name: 'Saltos Cônicos na Ponta dos Pés', category: 'Pliometria', type: 'Sem Peso', baseXP: 3, attr: 'AGI' },
+          { id: 'ex_10_6', name: 'Elevação de Panturrilha no Leg Press', category: 'Gastrocnêmio', type: 'Com Peso', baseXP: 4, attr: 'STR' },
+          { id: 'ex_10_7', name: 'Caminhada na Ponta dos Pés', category: 'Resistência Sóleo', type: 'Sem Peso', baseXP: 2, attr: 'VIT', isTimer: true },
+          { id: 'ex_10_8', name: 'Elevação Tibial Anterior', category: 'Tibial Anterior', type: 'Sem Peso', baseXP: 2, attr: 'DEX' },
+          { id: 'ex_10_9', name: 'Elevação Tibial com Anilha', category: 'Tibial Anterior', type: 'Com Peso', baseXP: 4, attr: 'STR' },
+          { id: 'ex_10_10', name: 'Isometria na Ponta dos Pés em Degrau', category: 'Resistência Isométrica', type: 'Sem Peso', baseXP: 3, attr: 'VIT', isTimer: true }
+        ]
+      }
+    };
+// TABELA DE RANKS
+    const rankThresholds = [
+      { minLevel: 1, rank: 'RANK E', name: 'Caçador Novato', multiplier: 1.0, color: '#9ca3af' },
+      { minLevel: 10, rank: 'RANK D', name: 'Caçador Experiente', multiplier: 1.5, color: '#3b82f6' },
+      { minLevel: 25, rank: 'RANK C', name: 'Caçador de Elite', multiplier: 2.2, color: '#10b981' },
+      { minLevel: 45, rank: 'RANK B', name: 'Mestre Caçador', multiplier: 3.2, color: '#8b5cf6' },
+      { minLevel: 70, rank: 'RANK A', name: 'Comandante de Exército', multiplier: 4.8, color: '#f59e0b' },
+      { minLevel: 100, rank: 'RANK S', name: 'Monarca das Sombras', multiplier: 7.0, color: '#ef4444' },
+      { minLevel: 150, rank: 'RANK DEUS', name: 'Entidade do Sistema', multiplier: 10.0, color: '#00ff87' }
+    ];
+
+    // ESTADO E PERSISTÊNCIA
+    let state = {
+      xp: parseInt(localStorage.getItem('sys_full_xp')) || 0,
+      level: parseInt(localStorage.getItem('sys_full_level')) || 1,
+      str: parseInt(localStorage.getItem('sys_full_str')) || 10,
+      agi: parseInt(localStorage.getItem('sys_full_agi')) || 10,
+      vit: parseInt(localStorage.getItem('sys_full_vit')) || 10,
+      dex: parseInt(localStorage.getItem('sys_full_dex')) || 10,
+      completed: JSON.parse(localStorage.getItem('sys_full_completed')) || [],
+      currentCategory: 1,
+      lastWorkoutDate: localStorage.getItem('sys_full_last_date') || new Date().toISOString().split('T')[0]
+    };
+
+    let activeTimerInterval = null;
+
+    function getXpForNextLevel(lvl) {
+      let currentRank = getCurrentRankObj(lvl);
+      let base = 120 * Math.pow(lvl, 1.45);
+      return Math.floor(base * currentRank.multiplier);
+    }
+
+    function getCurrentRankObj(lvl) {
+      let current = rankThresholds[0];
+      for (let r of rankThresholds) {
+        if (lvl >= r.minLevel) current = r;
+      }
+      return current;
+    }
+
+    function saveState() {
+      localStorage.setItem('sys_full_xp', state.xp);
+      localStorage.setItem('sys_full_level', state.level);
+      localStorage.setItem('sys_full_str', state.str);
+      localStorage.setItem('sys_full_agi', state.agi);
+      localStorage.setItem('sys_full_vit', state.vit);
+      localStorage.setItem('sys_full_dex', state.dex);
+      localStorage.setItem('sys_full_completed', JSON.stringify(state.completed));
+      localStorage.setItem('sys_full_last_date', state.lastWorkoutDate);
+    }
+
+    function updateHeader() {
+      const xpNeeded = getXpForNextLevel(state.level);
+      const percentage = Math.min(Math.floor((state.xp / xpNeeded) * 100), 100);
+      const rankObj = getCurrentRankObj(state.level);
+
+      document.getElementById('level-display').textContent = state.level;
+      
+      const rankEl = document.getElementById('rank-display');
+      rankEl.textContent = rankObj.rank;
+      rankEl.style.borderColor = rankObj.color;
+      rankEl.style.color = rankObj.color;
+
+      document.getElementById('xp-text').textContent = `${state.xp.toLocaleString()} / ${xpNeeded.toLocaleString()} XP`;
+      document.getElementById('progress-fill').style.width = `${percentage}%`;
+      document.getElementById('progress-percent').textContent = `${percentage}%`;
+
+      document.getElementById('str-val').textContent = state.str;
+      document.getElementById('agi-val').textContent = state.agi;
+      document.getElementById('vit-val').textContent = state.vit;
+      document.getElementById('dex-val').textContent = state.dex;
+
+      document.getElementById('quest-completion-count').textContent = `${state.completed.length} / 100`;
+    }
+
+    function addXP(amount, attrType) {
+      state.xp += amount;
+
+      if (attrType === 'STR') state.str += 1;
+      else if (attrType === 'AGI') state.agi += 1;
+      else if (attrType === 'VIT') state.vit += 1;
+      else if (attrType === 'DEX') state.dex += 1;
+
+      let required = getXpForNextLevel(state.level);
+      let leveledUp = false;
+
+      while (state.xp >= required) {
+        state.xp -= required;
+        state.level += 1;
+        leveledUp = true;
+
+        state.str += 2;
+        state.agi += 2;
+        state.vit += 2;
+        state.dex += 2;
+
+        required = getXpForNextLevel(state.level);
+      }
+
+      if (leveledUp) {
+        alert(`🚨 [ALERTA DO SISTEMA] 🚨\n\nLEVEL UP! Você alcançou o Nível ${state.level}!\nAtributos físicos aumentados.`);
+      }
+
+      saveState();
+      updateHeader();
+    }
+
+    function renderCategoryTabs() {
+      const nav = document.getElementById('category-tabs');
+      nav.innerHTML = '';
+
+      for (let catId = 1; catId <= 10; catId++) {
+        const cat = workoutDatabase[catId];
+        const btn = document.createElement('button');
+        btn.className = `cat-tab ${state.currentCategory === catId ? 'active' : ''}`;
+        btn.textContent = `${catId}. ${cat.name}`;
+        btn.onclick = () => {
+          state.currentCategory = catId;
+          renderCategoryTabs();
+          renderExercises();
+        };
+        nav.appendChild(btn);
+      }
+    }
+
+    function updateXpPreview(id, baseXP) {
+      const setsEl = document.getElementById(`sets-${id}`);
+      const repsEl = document.getElementById(`reps-${id}`);
+      const prevEl = document.getElementById(`prev-${id}`);
+
+      if (setsEl && repsEl && prevEl) {
+        const sets = parseInt(setsEl.value) || 0;
+        const reps = parseInt(repsEl.value) || 0;
+        const total = sets * reps * baseXP;
+        prevEl.textContent = `+${total} XP`;
+      }
+    }
+    function completeStandardExercise(id, attr, baseXP) {
+      if (state.completed.includes(id)) return;
+
+      const sets = parseInt(document.getElementById(`sets-${id}`).value) || 1;
+      const reps = parseInt(document.getElementById(`reps-${id}`).value) || 1;
+      const totalXP = sets * reps * baseXP;
+
+      state.completed.push(id);
+      addXP(totalXP, attr);
+      renderExercises();
+    }
+
+    function renderExercises() {
+      const container = document.getElementById('exercise-list-container');
+      container.innerHTML = '';
+
+      const currentData = workoutDatabase[state.currentCategory];
+
+      currentData.exercises.forEach(ex => {
+        const isDone = state.completed.includes(ex.id);
+        const card = document.createElement('div');
+        card.className = `exercise-card ${isDone ? 'completed-card' : ''}`;
+
+        if (ex.isTimer) {
+          card.innerHTML = `
+            <div class="ex-header">
+              <div class="ex-title">
+                <span class="tag">[${ex.attr}]</span>
+                <span class="type-tag">${ex.type}</span>
+                <h3>${ex.name}</h3>
+                <small style="color: var(--text-muted);">${ex.category}</small>
+              </div>
+              <span style="color: var(--primary); font-weight: bold;">+${ex.baseXP * 10} XP/Min</span>
+            </div>
+            <div class="timer-box">
+              <div style="display: flex; gap: 10px; justify-content: center; align-items: center;">
+                <select id="time-select-${ex.id}" onchange="resetClockDisplay('${ex.id}')" ${isDone ? 'disabled' : ''}>
+                  <option value="1">1 Minuto</option>
+                  <option value="2">2 Minutos</option>
+                  <option value="3">3 Minutos</option>
+                  <option value="5">5 Minutos</option>
+                </select>
+              </div>
+              <div class="timer-clock" id="clock-${ex.id}">01:00</div>
+              <button class="btn btn-primary" id="btn-timer-${ex.id}" onclick="startTimer('${ex.id}', '${ex.attr}', ${ex.baseXP})" ${isDone ? 'disabled' : ''}>
+                ${isDone ? '✓ CONCLUÍDO' : '▶ INICIAR TEMPORIZADOR'}
+              </button>
+            </div>
+          `;
+        } else {
+          card.innerHTML = `
+            <div class="ex-header">
+              <div class="ex-title">
+                <span class="tag">[${ex.attr}]</span>
+                <span class="type-tag">${ex.type}</span>
+                <h3>${ex.name}</h3>
+                <small style="color: var(--text-muted);">${ex.category}</small>
+              </div>
+              <span style="color: var(--primary); font-weight: bold;" id="prev-${ex.id}">+${3 * 10 * ex.baseXP} XP</span>
+            </div>
+            <div class="controls-grid">
+              <div class="control-item">
+                <label>Séries</label>
+                <input type="number" id="sets-${ex.id}" value="3" min="1" max="20" oninput="updateXpPreview('${ex.id}', ${ex.baseXP})" ${isDone ? 'disabled' : ''}>
+              </div>
+              <div class="control-item">
+                <label>Reps</label>
+                <input type="number" id="reps-${ex.id}" value="10" min="1" max="100" oninput="updateXpPreview('${ex.id}', ${ex.baseXP})" ${isDone ? 'disabled' : ''}>
+              </div>
+              <div class="control-item">
+                <button class="btn btn-primary" onclick="completeStandardExercise('${ex.id}', '${ex.attr}', ${ex.baseXP})" ${isDone ? 'disabled' : ''}>
+                  ${isDone ? '✓ CONCLUÍDO' : 'CONCLUIR'}
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        container.appendChild(card);
+      });
+    }
+
+    function resetClockDisplay(id) {
+      const select = document.getElementById(`time-select-${id}`);
+      const clock = document.getElementById(`clock-${id}`);
+      if (select && clock) {
+        const mins = String(select.value).padStart(2, '0');
+        clock.textContent = `${mins}:00`;
+      }
+    }
+
+    function startTimer(id, attr, baseXP) {
+      if (state.completed.includes(id)) return;
+      if (activeTimerInterval) clearInterval(activeTimerInterval);
+
+      const select = document.getElementById(`time-select-${id}`);
+      const btn = document.getElementById(`btn-timer-${id}`);
+      const clock = document.getElementById(`clock-${id}`);
+
+      let totalSeconds = parseInt(select.value) * 60;
+      btn.disabled = true;
+      btn.textContent = '⏳ EM EXECUÇÃO...';
+
+      activeTimerInterval = setInterval(() => {
+        totalSeconds--;
+        let m = Math.floor(totalSeconds / 60);
+        let s = totalSeconds % 60;
+        clock.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+
+        if (totalSeconds <= 0) {
+          clearInterval(activeTimerInterval);
+          activeTimerInterval = null;
+          
+          let earnedXP = parseInt(select.value) * 10 * baseXP;
+          state.completed.push(id);
+          addXP(earnedXP, attr);
+          alert(`🎯 EXERCÍCIO CONCLUÍDO!\n\nVocê ganhou +${earnedXP} XP!`);
+          renderExercises();
+        }
+      }, 1000);
+    }
+
+    function resetDailyProgress() {
+      if (confirm('Deseja renovar as Missões Diárias? Seus níveis e atributos serão mantidos!')) {
+        state.completed = [];
+        saveState();
+        updateHeader();
+        renderExercises();
+      }
+    }
+
+    function resetAllProgress() {
+      if (confirm('⚠️ Deseja apagar TODO o progresso (Níveis, XP e Atributos)?')) {
+        localStorage.clear();
+        state = {
+          xp: 0,
+          level: 1,
+          str: 10,
+          agi: 10,
+          vit: 10,
+          dex: 10,
+          completed: [],
+          currentCategory: 1,
+          lastWorkoutDate: new Date().toISOString().split('T')[0]
+        };
+        saveState();
+        updateHeader();
+        renderCategoryTabs();
+        renderExercises();
+      }
+    }
+
+    window.onload = () => {
+      updateHeader();
+      renderCategoryTabs();
+      renderExercises();
+    };
+  </script>
+</body>
+</html>
